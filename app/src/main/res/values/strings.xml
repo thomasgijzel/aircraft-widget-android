@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vliegtuig op kaart</string>
+    <string name="widget_name">Dichtstbij vliegtuig</string>
+    <string name="widget_description">Het dichtstbijzijnde vliegtuig in de lucht, met kaart</string>
+    <string name="loading">Zoeken…</string>
+</resources>

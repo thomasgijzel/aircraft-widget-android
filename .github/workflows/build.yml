@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk vliegtuig-op-kaart.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vliegtuig-op-kaart
+          path: vliegtuig-op-kaart.apk
+
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest vliegtuig-op-kaart.apk \
+            --title "Vliegtuig op kaart (nieuwste)" \
+            --notes "Automatisch gebouwd uit commit ${GITHUB_SHA::7}. Download de APK op je Android-telefoon en installeer hem."
